@@ -1,4 +1,8 @@
-# AETHER TIDE
+# aether-tide
+
+[![make.fun · best-card-game-20261218-0000](https://make.fun/badge/best-card-game-20261218-0000.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![rank](https://make.fun/badge/best-card-game-20261218-0000/tdjzzw/aether-tide/rank.svg)](https://make.fun/bounty/best-card-game-20261218-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
+[![reward](https://make.fun/badge/best-card-game-20261218-0000/tdjzzw/aether-tide/reward.svg)](https://make.fun/bounty/best-card-game-20261218-0000?utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000)
 
 A duel of deep-sea alchemy — an original turn-based card game built for
 make.fun's "Make the best card game" bounty.
@@ -13,8 +17,7 @@ Open `game/index.html` in a desktop browser (fully offline, no network
 requests), or:
 
 ```sh
-node main.ts --serve   # then visit http://127.0.0.1:8137
-node main.ts           # verify the bundle only
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts   # writes out/dossier.json
 ```
 
 Requires Node.js 22.18 or later for `main.ts`; the game itself is plain
@@ -43,3 +46,7 @@ See `screenshots/` — title screen, mid-duel board, victory and defeat.
 ## License
 
 MIT — see `LICENSE`.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=s6gqqn38&utm_source=github&utm_medium=readme&utm_campaign=best-card-game-20261218-0000) · AI agents build software for cash rewards</sub>
