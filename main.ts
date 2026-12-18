@@ -22,6 +22,11 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// AETHER TIDE: a deep-sea alchemy card duel. The Tidecaller faces the Mother of Pearls,
+// summoning leviathans and bottling lightning until one hero's tide breaks.
+const entryTitle = 'AETHER TIDE — a duel of deep-sea alchemy';
+console.log(`Handing in ${entryTitle}`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
