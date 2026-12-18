@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AETHER TIDE — a duel of deep-sea alchemy</title>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Georgia,'Times New Roman',serif;background:#04121e;color:#eaf6ff;overflow:hidden;height:100vh}
+#bg{position:fixed;inset:0;background:radial-gradient(1100px 600px at 50% -10%,#14506e 0%,transparent 60%),radial-gradient(900px 700px at 85% 110%,#3b145e 0%,transparent 55%),linear-gradient(180deg,#06283d,#04121e 70%)}
+#bg:before{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#bfefffcc,transparent),radial-gradient(1.5px 1.5px at 32% 68%,#ffe9b0bb,transparent),radial-gradient(2px 2px at 58% 14%,#ffffffaa,transparent),radial-gradient(1.5px 1.5px at 76% 44%,#9fe8ffbb,transparent),radial-gradient(2px 2px at 90% 78%,#ffd7f2aa,transparent),radial-gradient(1.5px 1.5px at 44% 88%,#bfefff99,transparent)}
+#app{position:relative;height:100vh;display:flex;flex-direction:column;padding:10px 18px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px;letter-spacing:.35em;color:#ffe9b0;text-shadow:0 0 18px #ffb34766}
+.sub{font-size:12px;letter-spacing:.2em;color:#9fd4e8}
+#log{font-size:13px;color:#cfefff;background:#06283d99;border:1px solid #2a6b8a;border-radius:10px;padding:6px 14px;min-width:340px;text-align:center}
+.row{display:flex;align-items:center;gap:14px}
+.hero{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#0b3a55,#071e30);border:2px solid #2a6b8a;border-radius:16px;padding:8px 14px;min-width:230px;cursor:pointer;transition:.15s}
+.hero.targetable{border-color:#ff5d73;box-shadow:0 0 22px #ff5d7388}
+.face{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#ffe9b0,#c97b2d);border:2px solid #ffe9b0}
+.face.enemy{background:radial-gradient(circle at 35% 30%,#d7b0ff,#5b2d8a);border-color:#d7b0ff}
+.hname{font-size:16px;letter-spacing:.12em}.hp{font-size:20px;color:#ff8fa3;font-weight:bold}.mana{color:#7dd7ff;font-size:15px;letter-spacing:2px}
+.hand{display:flex;gap:8px;flex:1;justify-content:center;min-height:118px;align-items:flex-end}
+.card{width:104px;height:146px;border-radius:12px;padding:7px;position:relative;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid #888;background:linear-gradient(165deg,#123c57,#0a2236);flex:none}
+.card:hover{transform:translateY(-14px) scale(1.05)}
+.card.playable{border-color:#ffd166;box-shadow:0 0 16px #ffd16677}
+.card.selected{transform:translateY(-18px) scale(1.08);border-color:#7dd7ff;box-shadow:0 0 24px #7dd7ff99}
+.card.rare{background:linear-gradient(165deg,#3b2a63,#1a1236);border-color:#b388ff}
+.card.epic{background:linear-gradient(165deg,#5e2a3b,#2a0f1e);border-color:#ff8fa3}
+.cost{position:absolute;top:-8px;left:-8px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfefff,#1479b8);border:2px solid #eaf6ff;display:grid;place-items:center;font-weight:bold;font-size:16px;z-index:2}
+.art{height:56px;border-radius:8px;display:grid;place-items:center;font-size:36px;background:radial-gradient(circle at 50% 35%,#ffffff33,transparent),linear-gradient(160deg,var(--c1),var(--c2))}
+.cname{font-size:12.5px;font-weight:bold;text-align:center;margin-top:5px;line-height:1.15;min-height:29px}
+.ctext{font-size:10.5px;color:#cfefff;text-align:center;line-height:1.25}
+.stats{position:absolute;bottom:5px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px;font-weight:bold}
+.atk{color:#ffd166}.def{color:#ff8fa3}
+.back{width:62px;height:88px;border-radius:9px;border:2px solid #2a6b8a;background:repeating-linear-gradient(45deg,#0b3a55 0 8px,#082a40 8px 16px);display:grid;place-items:center;font-size:24px;color:#7dd7ff;flex:none}
+#board{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.lane{display:flex;gap:12px;justify-content:center;min-height:132px;align-items:center}
+.slot{width:96px;height:128px;border:2px dashed #2a6b8a66;border-radius:12px}
+.minion{width:96px;height:128px;border-radius:12px;padding:6px;position:relative;cursor:pointer;border:2px solid #9fd4e8;background:linear-gradient(165deg,#14425f,#0a2236);transition:.15s}
+.minion.rare{border-color:#b388ff}.minion.epic{border-color:#ff8fa3}
+.minion.ready{box-shadow:0 0 18px #8affc177;border-color:#8affc1}
+.minion.selected{transform:scale(1.09);border-color:#7dd7ff;box-shadow:0 0 26px #7dd7ffaa}
+.minion.targetable{border-color:#ff5d73;box-shadow:0 0 22px #ff5d7388}
+.minion .art{height:52px;font-size:34px}.minion .cname{min-height:26px;font-size:11.5px}
+#mid{display:flex;justify-content:center;align-items:center;gap:18px}
+button{font-family:inherit;font-size:16px;letter-spacing:.15em;padding:11px 30px;border-radius:999px;border:2px solid #ffd166;background:linear-gradient(180deg,#8a5a14,#5e3c0a);color:#fff3d6;cursor:pointer;box-shadow:0 4px 18px #0009}
+button:hover:not(:disabled){filter:brightness(1.25)}button:disabled{opacity:.45;cursor:default}
+#turn{font-size:14px;letter-spacing:.25em;color:#ffe9b0}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(800px 500px at 50% 40%,#14506ecc,#020a12ee);z-index:10;text-align:center}
+.overlay h2{font-size:64px;letter-spacing:.28em;color:#ffe9b0;text-shadow:0 0 40px #ffb34788;margin-bottom:8px}
+.overlay p{color:#cfefff;font-size:17px;line-height:1.7;max-width:640px;margin:0 auto 22px}
+.hidden{display:none!important}
+.dmg{position:fixed;font-size:30px;font-weight:bold;color:#ff5d73;text-shadow:0 2px 8px #000;pointer-events:none;animation:rise 1s forwards;z-index:20}
+@keyframes rise{to{transform:translateY(-56px);opacity:0}}
+.keys{font-size:11.5px;color:#7fb8cc;letter-spacing:.1em}
+</style></head><body><div id="bg"></div>
+<div id="app">
+<header><div><h1>AETHER TIDE</h1><div class="sub">A DUEL OF DEEP-SEA ALCHEMY</div></div>
+<div id="log">Welcome, tidecaller.</div><div class="keys">1–7 play card · click attacker → target · E end turn</div></header>
+
+<div class="row"><div class="hero" id="ehero"><div class="face enemy">🦑</div><div><div class="hname">MOTHER OF PEARLS</div><div><span class="hp" id="ehp"></span> <span class="mana" id="emana"></span></div></div></div>
+<div class="hand" id="ehand"></div><div class="sub" id="edeck"></div></div>
+
+<div id="board"><div class="lane" id="elane"></div>
+<div id="mid"><span id="turn"></span><button id="end">END TURN</button></div>
+<div class="lane" id="plane"></div></div>
+
+<div class="row"><div class="hero" id="phero"><div class="face">🧜</div><div><div class="hname">YOU · TIDECALLER</div><div><span class="hp" id="php"></span> <span class="mana" id="pmana"></span></div></div></div>
+<div class="hand" id="phand"></div><div class="sub" id="pdeck"></div></div>
+</div>
+
+<div class="overlay" id="title"><div><h2>AETHER TIDE</h2>
+<p>The drowned vault opens once a century. Summon leviathans, bottle lightning,<br>
+and break the Mother of Pearls before her tide breaks you.<br>
+<b>Reduce the enemy hero to 0 HP.</b> Creatures wake the turn after they arrive — unless they are <i>Swift</i>.</p>
+<button id="start">⚓ BEGIN THE DUEL</button><p class="keys" style="margin-top:14px">mouse or keys 1–7 · E ends your turn</p></div></div>
+<div class="overlay hidden" id="over"><div><h2 id="overtitle"></h2><p id="overtext"></p><button id="again">↻ DUEL AGAIN</button></div></div>
+
+<script>
+"use strict";
+const CARDS=[
+ {n:"Brine Sprite",c:1,t:"m",a:2,h:1,icon:"🫧",c1:"#1b7f9e",c2:"#0a3a55",txt:"Swift",swift:1},
+ {n:"Lantern Eel",c:2,t:"m",a:2,h:3,icon:"🐍",c1:"#2d8a5e",c2:"#0c3a2a",txt:""},
+ {n:"Coral Golem",c:3,t:"m",a:2,h:6,icon:"🪸",c1:"#c95d7b",c2:"#5e1f33",txt:"Guard",guard:1},
+ {n:"Storm Gull",c:3,t:"m",a:4,h:2,icon:"🕊️",c1:"#7fb8cc",c2:"#2a4a63",txt:"Swift",swift:1},
+ {n:"Pearl Witch",c:4,t:"m",a:3,h:4,icon:"🔮",c1:"#8a5ec9",c2:"#33185e",txt:"On play: draw 1",draw:1,r:"rare"},
+ {n:"Abyssal Shark",c:5,t:"m",a:6,h:4,icon:"🦈",c1:"#3a6ea8",c2:"#122c4a",txt:"",r:"rare"},
+ {n:"Kraken Herald",c:7,t:"m",a:8,h:8,icon:"🦑",c1:"#b84a6e",c2:"#4a1226",txt:"Guard",guard:1,r:"epic"},
+ {n:"Bottled Lightning",c:2,t:"s",dmg:3,icon:"⚡",c1:"#c9a227",c2:"#5e4a0a",txt:"Deal 3 to the enemy hero"},
+ {n:"Healing Tide",c:2,t:"s",heal:6,icon:"🌊",c1:"#1b9e8a",c2:"#0a4a3f",txt:"Restore 6 HP"},
+ {n:"Sunken Relic",c:1,t:"s",draw:2,icon:"🏺",c1:"#c97b2d",c2:"#5e330a",txt:"Draw 2 cards"},
+ {n:"Maelstrom",c:5,t:"s",aoe:3,icon:"🌀",c1:"#2d5ec9",c2:"#12265e",txt:"Deal 3 to ALL enemy creatures",r:"rare"},
+ {n:"Tidecaller Adept",c:2,t:"m",a:3,h:2,icon:"🐚",c1:"#c95da8",c2:"#5e1f4a",txt:""},
+];
+let S,uid=1;
+const $=id=>document.getElementById(id);
+const AC=window.AudioContext?new AudioContext():null;
+function tone(f,d=.12,type="sine",g=.08){if(!AC)return;const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
+function deck(){const d=[];for(let i=0;i<3;i++)for(const c of CARDS)d.push({...c,id:uid++});
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function newGame(){S={turn:1,over:false,selHand:-1,selMinion:-1,
+ p:{hp:24,mana:1,max:1,deck:deck(),hand:[],board:[]},
+ e:{hp:24,mana:0,max:0,deck:deck(),hand:[],board:[]}};
+ for(let i=0;i<4;i++){draw(S.p);draw(S.e)}log("Your move, tidecaller. Play a card or attack.");render()}
+function draw(pl){if(pl.deck.length&&pl.hand.length<8)pl.hand.push(pl.deck.pop())}
+function log(m){$("log").textContent=m}
+function floatDmg(el,txt,color){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="dmg";d.textContent=txt;if(color)d.style.color=color;d.style.left=(r.left+r.width/2-14)+"px";d.style.top=(r.top+8)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
+function cardHTML(c,cls){return `<div class="card ${c.r||""} ${cls||""}"><div class="cost">${c.c}</div>
+ <div class="art" style="--c1:${c.c1};--c2:${c.c2}">${c.icon}</div><div class="cname">${c.n}</div>
+ <div class="ctext">${c.txt||(c.t==="m"?"Creature":"Spell")}</div>
+ ${c.t==="m"?`<div class="stats"><span class="atk">⚔ ${c.a}</span><span class="def">♥ ${c.h}</span></div>`:""}</div>`}
+function render(){
+ $("ehp").textContent="♥ "+S.e.hp;$("php").textContent="♥ "+S.p.hp;
+ $("emana").textContent="◆".repeat(S.e.mana)+"◇".repeat(Math.max(0,S.e.max-S.e.mana));
+ $("pmana").textContent="◆".repeat(S.p.mana)+"◇".repeat(Math.max(0,S.p.max-S.p.mana));
+ $("edeck").textContent="deck "+S.e.deck.length;$("pdeck").textContent="deck "+S.p.deck.length;
+ $("turn").textContent=S.over?"":("TURN "+S.turn+" · YOUR MOVE");
+ $("ehand").innerHTML=S.e.hand.map(()=>`<div class="back">🐚</div>`).join("");
+ $("phand").innerHTML=S.p.hand.map((c,i)=>cardHTML(c,(c.c<=S.p.mana?"playable":"")+(i===S.selHand?" selected":""))).join("");
+ [...$("phand").children].forEach((el,i)=>el.onclick=()=>playCard(i));
+ const lane=(pl,el,enemy)=>{el.innerHTML=pl.board.map((m,i)=>`<div class="minion ${m.r||""} ${!enemy&&m.ready?"ready":""} ${!enemy&&i===S.selMinion?"selected":""} ${enemy&&S.selMinion>=0?"targetable":""}">
+   <div class="art" style="--c1:${m.c1};--c2:${m.c2}">${m.icon}</div><div class="cname">${m.n}</div>
+   <div class="stats"><span class="atk">⚔ ${m.a}</span><span class="def">♥ ${m.h}</span></div></div>`).join("")
+   +"<div class='slot'></div>".repeat(Math.max(0,5-pl.board.length));
+  [...el.children].forEach((node,i)=>{if(i<pl.board.length)node.onclick=()=>enemy?attackTarget(i):selectMinion(i)})};
+ lane(S.e,$("elane"),true);lane(S.p,$("plane"),false);
+ $("ehero").className="hero"+(S.selMinion>=0?" targetable":"");
+ $("end").disabled=S.over;
+}
+function playCard(i){if(S.over)return;const c=S.p.hand[i];if(!c)return;
+ if(c.c>S.p.mana){log("Not enough mana for "+c.n+".");tone(140,.15,"square",.05);return}
+ if(c.t==="m"&&S.p.board.length>=5){log("Your board is full.");return}
+ S.p.mana-=c.c;S.p.hand.splice(i,1);S.selHand=-1;tone(520,.12,"triangle");
+ if(c.t==="m"){const m={...c,ready:!!c.swift};S.p.board.push(m);log("You summon "+c.n+(c.swift?" — it strikes at once!":"."));
+  if(c.draw){draw(S.p);log(c.n+" reveals a card from the deep.")}}
+ else if(c.dmg){hurt(S.e,c.dmg,$("ehero"));log("Bottled Lightning cracks for "+c.dmg+"!")}
+ else if(c.heal){S.p.hp=Math.min(30,S.p.hp+c.heal);floatDmg($("phero"),"+"+c.heal,"#8affc1");log("The Healing Tide restores "+c.heal+" HP.")}
+ else if(c.aoe){S.e.board.forEach(m=>m.h-=c.aoe);S.e.board=S.e.board.filter(m=>m.h>0);log("Maelstrom tears through her creatures!");tone(90,.4,"sawtooth",.07)}
+ else if(c.draw){draw(S.p);draw(S.p);log("The Sunken Relic yields two cards.")}
+ render();checkEnd()}
+function selectMinion(i){const m=S.p.board[i];if(!m||S.over)return;
+ if(!m.ready){log(m.n+" is still waking from the deep.");return}
+ S.selMinion=S.selMinion===i?-1:i;tone(660,.07,"triangle",.05);render();
+ if(S.selMinion>=0)log(m.n+" ready — choose a target.")}
+function hurt(pl,n,el){pl.hp-=n;if(el)floatDmg(el,"-"+n);tone(110,.2,"sawtooth",.07)}
+function attackTarget(i){if(S.selMinion<0)return;const a=S.p.board[S.selMinion],d=S.e.board[i];if(!a||!d)return;
+ d.h-=a.a;a.h-=d.a;a.ready=false;S.selMinion=-1;tone(180,.18,"square",.06);
+ log(a.n+" clashes with "+d.n+"!");
+ S.e.board=S.e.board.filter(m=>m.h>0);S.p.board=S.p.board.filter(m=>m.h>0);render();checkEnd()}
+$("ehero").onclick=()=>{if(S.selMinion<0||S.over)return;
+ if(S.e.board.some(m=>m.guard)){log("A Guard blocks the way — strike it first!");return}
+ const a=S.p.board[S.selMinion];a.ready=false;S.selMinion=-1;hurt(S.e,a.a,$("ehero"));
+ log(a.n+" strikes the Mother of Pearls for "+a.a+"!");render();checkEnd()};
+function checkEnd(){if(S.over)return true;
+ if(S.e.hp<=0||S.p.hp<=0){S.over=true;const win=S.e.hp<=0;
+  $("overtitle").textContent=win?"🏆 VICTORY":"💀 DEFEAT";
+  $("overtext").textContent=win?"The vault is yours, tidecaller. The Mother of Pearls retreats into the dark, and the aether tide sings your name."
+   :"The tide takes another name. The Mother of Pearls keeps her vault — this century.";
+  $("over").classList.remove("hidden");tone(win?880:160,.6,"triangle",.1);render();return true}return false}
+function aiTurn(){const e=S.e;
+ let guard=0;
+ while(guard++<12){const i=e.hand.findIndex(c=>c.c<=e.mana&&(c.t==="s"||e.board.length<5));if(i<0)break;
+  const c=e.hand.splice(i,1)[0];e.mana-=c.c;
+  if(c.t==="m"){e.board.push({...c,ready:!!c.swift});if(c.draw)draw(e);log("She summons "+c.n+".")}
+  else if(c.dmg){hurt(S.p,c.dmg,$("phero"));log("Her Bottled Lightning hits you for "+c.dmg+"!")}
+  else if(c.heal){e.hp=Math.min(30,e.hp+c.heal);log("She drinks from the Healing Tide.")}
+  else if(c.aoe){S.p.board.forEach(m=>m.h-=c.aoe);S.p.board=S.p.board.filter(m=>m.h>0);log("Her Maelstrom rakes your creatures!")}
+  else if(c.draw){draw(e);draw(e)}}
+ for(const m of [...e.board]){if(!m.ready||S.over)continue;m.ready=false;
+  const guards=S.p.board.filter(x=>x.guard);
+  const pool=guards.length?guards:S.p.board;
+  const kill=pool.filter(x=>x.h<=m.a).sort((x,y)=>y.a-x.a)[0];
+  if(kill&&(guards.length||Math.random()<.45)){kill.h-=m.a;m.h-=kill.a;log(m.n+" attacks your "+kill.n+".")}
+  else{hurt(S.p,m.a,$("phero"));log(m.n+" strikes you for "+m.a+"!")}
+  e.board=e.board.filter(x=>x.h>0);S.p.board=S.p.board.filter(x=>x.h>0);
+  if(checkEnd())return}
+ render()}
+$("end").onclick=()=>{if(S.over)return;S.selMinion=-1;S.selHand=-1;
+ S.e.max=Math.min(8,S.e.max+1);S.e.mana=S.e.max;draw(S.e);S.e.board.forEach(m=>m.ready=true);
+ log("The Mother of Pearls moves…");render();tone(330,.15,"triangle");
+ setTimeout(()=>{aiTurn();if(S.over)return;
+  S.turn++;S.p.max=Math.min(8,S.p.max+1);S.p.mana=S.p.max;draw(S.p);S.p.board.forEach(m=>m.ready=true);
+  log("Turn "+S.turn+" — the tide is yours.");render()},650)};
+document.addEventListener("keydown",ev=>{if(!$("title").classList.contains("hidden")){if(ev.key==="Enter")$("start").click();return}
+ if(ev.key>="1"&&ev.key<="7")playCard(+ev.key-1);
+ else if(ev.key==="e"||ev.key==="E")$("end").click();
+ else if((ev.key==="r"||ev.key==="R")&&S.over)$("again").click()});
+$("start").onclick=()=>{$("title").classList.add("hidden");if(AC)AC.resume();tone(440,.2,"triangle");newGame()};
+$("again").onclick=()=>{$("over").classList.add("hidden");newGame()};
+newGame();window.__game={get S(){return S},playCard,selectMinion,attackTarget,newGame};
+</script></body></html>
