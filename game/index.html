@@ -2,95 +2,283 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AETHER TIDE — a duel of deep-sea alchemy</title>
 <style>
-*{box-sizing:border-box;margin:0}body{font-family:Georgia,'Times New Roman',serif;background:#04121e;color:#eaf6ff;overflow:hidden;height:100vh}
-#bg{position:fixed;inset:0;background:radial-gradient(1100px 600px at 50% -10%,#14506e 0%,transparent 60%),radial-gradient(900px 700px at 85% 110%,#3b145e 0%,transparent 55%),linear-gradient(180deg,#06283d,#04121e 70%)}
-#bg:before{content:"";position:absolute;inset:0;background-image:radial-gradient(2px 2px at 12% 22%,#bfefffcc,transparent),radial-gradient(1.5px 1.5px at 32% 68%,#ffe9b0bb,transparent),radial-gradient(2px 2px at 58% 14%,#ffffffaa,transparent),radial-gradient(1.5px 1.5px at 76% 44%,#9fe8ffbb,transparent),radial-gradient(2px 2px at 90% 78%,#ffd7f2aa,transparent),radial-gradient(1.5px 1.5px at 44% 88%,#bfefff99,transparent)}
-#app{position:relative;height:100vh;display:flex;flex-direction:column;padding:10px 18px}
+*{box-sizing:border-box;margin:0}
+body{font-family:Georgia,'Times New Roman',serif;background:#03101c;color:#eaf6ff;overflow:hidden;height:100vh}
+#bg{position:fixed;inset:0;background:
+ radial-gradient(1200px 620px at 50% -12%,#1a6a94 0%,transparent 62%),
+ radial-gradient(950px 720px at 88% 112%,#4a1a6e 0%,transparent 55%),
+ radial-gradient(700px 500px at 6% 108%,#0a4a4a 0%,transparent 55%),
+ linear-gradient(180deg,#07304a,#03101c 72%)}
+#rays{position:absolute;inset:0;overflow:hidden;opacity:.55}
+#rays i{position:absolute;top:-20%;height:130%;width:90px;background:linear-gradient(180deg,#bfefff38,transparent 75%);transform:rotate(14deg);filter:blur(6px)}
+#rays i:nth-child(1){left:16%}#rays i:nth-child(2){left:38%;width:150px;opacity:.7}
+#rays i:nth-child(3){left:63%}#rays i:nth-child(4){left:82%;width:60px}
+#silhouette{position:absolute;left:0;right:0;bottom:0;height:34%;opacity:.5}
+.bubble{position:absolute;bottom:-30px;border-radius:50%;border:1px solid #bfefff66;background:radial-gradient(circle at 32% 30%,#ffffff55,transparent 60%);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh) translateX(24px)}}
+.mote{position:absolute;border-radius:50%;background:#ffe9b0;opacity:.5;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(18px,-26px);opacity:.15}}
+#app{position:relative;height:100vh;display:flex;flex-direction:column;padding:10px 18px;z-index:2}
 header{display:flex;justify-content:space-between;align-items:center}
-h1{font-size:22px;letter-spacing:.35em;color:#ffe9b0;text-shadow:0 0 18px #ffb34766}
-.sub{font-size:12px;letter-spacing:.2em;color:#9fd4e8}
-#log{font-size:13px;color:#cfefff;background:#06283d99;border:1px solid #2a6b8a;border-radius:10px;padding:6px 14px;min-width:340px;text-align:center}
-.row{display:flex;align-items:center;gap:14px}
-.hero{display:flex;align-items:center;gap:10px;background:linear-gradient(160deg,#0b3a55,#071e30);border:2px solid #2a6b8a;border-radius:16px;padding:8px 14px;min-width:230px;cursor:pointer;transition:.15s}
-.hero.targetable{border-color:#ff5d73;box-shadow:0 0 22px #ff5d7388}
-.face{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 35% 30%,#ffe9b0,#c97b2d);border:2px solid #ffe9b0}
-.face.enemy{background:radial-gradient(circle at 35% 30%,#d7b0ff,#5b2d8a);border-color:#d7b0ff}
-.hname{font-size:16px;letter-spacing:.12em}.hp{font-size:20px;color:#ff8fa3;font-weight:bold}.mana{color:#7dd7ff;font-size:15px;letter-spacing:2px}
-.hand{display:flex;gap:8px;flex:1;justify-content:center;min-height:118px;align-items:flex-end}
-.card{width:104px;height:146px;border-radius:12px;padding:7px;position:relative;cursor:pointer;transition:transform .15s,box-shadow .15s;border:2px solid #888;background:linear-gradient(165deg,#123c57,#0a2236);flex:none}
-.card:hover{transform:translateY(-14px) scale(1.05)}
-.card.playable{border-color:#ffd166;box-shadow:0 0 16px #ffd16677}
-.card.selected{transform:translateY(-18px) scale(1.08);border-color:#7dd7ff;box-shadow:0 0 24px #7dd7ff99}
-.card.rare{background:linear-gradient(165deg,#3b2a63,#1a1236);border-color:#b388ff}
-.card.epic{background:linear-gradient(165deg,#5e2a3b,#2a0f1e);border-color:#ff8fa3}
-.cost{position:absolute;top:-8px;left:-8px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#bfefff,#1479b8);border:2px solid #eaf6ff;display:grid;place-items:center;font-weight:bold;font-size:16px;z-index:2}
-.art{height:56px;border-radius:8px;display:grid;place-items:center;font-size:36px;background:radial-gradient(circle at 50% 35%,#ffffff33,transparent),linear-gradient(160deg,var(--c1),var(--c2))}
-.cname{font-size:12.5px;font-weight:bold;text-align:center;margin-top:5px;line-height:1.15;min-height:29px}
-.ctext{font-size:10.5px;color:#cfefff;text-align:center;line-height:1.25}
-.stats{position:absolute;bottom:5px;left:8px;right:8px;display:flex;justify-content:space-between;font-size:17px;font-weight:bold}
-.atk{color:#ffd166}.def{color:#ff8fa3}
-.back{width:62px;height:88px;border-radius:9px;border:2px solid #2a6b8a;background:repeating-linear-gradient(45deg,#0b3a55 0 8px,#082a40 8px 16px);display:grid;place-items:center;font-size:24px;color:#7dd7ff;flex:none}
-#board{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.lane{display:flex;gap:12px;justify-content:center;min-height:132px;align-items:center}
-.slot{width:96px;height:128px;border:2px dashed #2a6b8a66;border-radius:12px}
-.minion{width:96px;height:128px;border-radius:12px;padding:6px;position:relative;cursor:pointer;border:2px solid #9fd4e8;background:linear-gradient(165deg,#14425f,#0a2236);transition:.15s}
-.minion.rare{border-color:#b388ff}.minion.epic{border-color:#ff8fa3}
-.minion.ready{box-shadow:0 0 18px #8affc177;border-color:#8affc1}
-.minion.selected{transform:scale(1.09);border-color:#7dd7ff;box-shadow:0 0 26px #7dd7ffaa}
-.minion.targetable{border-color:#ff5d73;box-shadow:0 0 22px #ff5d7388}
-.minion .art{height:52px;font-size:34px}.minion .cname{min-height:26px;font-size:11.5px}
-#mid{display:flex;justify-content:center;align-items:center;gap:18px}
-button{font-family:inherit;font-size:16px;letter-spacing:.15em;padding:11px 30px;border-radius:999px;border:2px solid #ffd166;background:linear-gradient(180deg,#8a5a14,#5e3c0a);color:#fff3d6;cursor:pointer;box-shadow:0 4px 18px #0009}
-button:hover:not(:disabled){filter:brightness(1.25)}button:disabled{opacity:.45;cursor:default}
-#turn{font-size:14px;letter-spacing:.25em;color:#ffe9b0}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(800px 500px at 50% 40%,#14506ecc,#020a12ee);z-index:10;text-align:center}
-.overlay h2{font-size:64px;letter-spacing:.28em;color:#ffe9b0;text-shadow:0 0 40px #ffb34788;margin-bottom:8px}
-.overlay p{color:#cfefff;font-size:17px;line-height:1.7;max-width:640px;margin:0 auto 22px}
-.hidden{display:none!important}
-.dmg{position:fixed;font-size:30px;font-weight:bold;color:#ff5d73;text-shadow:0 2px 8px #000;pointer-events:none;animation:rise 1s forwards;z-index:20}
-@keyframes rise{to{transform:translateY(-56px);opacity:0}}
+h1{font-size:23px;letter-spacing:.35em;color:#ffe9b0;text-shadow:0 0 20px #ffb34788,0 2px 4px #000}
+.sub{font-size:12px;letter-spacing:.22em;color:#9fd4e8}
+#log{font-size:13.5px;color:#e6f6ff;background:linear-gradient(180deg,#0a3a55cc,#06283dcc);border:1px solid #3a8ab0;border-radius:999px;padding:7px 20px;min-width:380px;text-align:center;box-shadow:0 4px 16px #0008,inset 0 1px 0 #ffffff33}
 .keys{font-size:11.5px;color:#7fb8cc;letter-spacing:.1em}
-</style></head><body><div id="bg"></div>
+.row{display:flex;align-items:center;gap:14px}
+.hero{display:flex;align-items:center;gap:12px;background:linear-gradient(160deg,#0e4464,#071e30);border:2px solid #3a8ab0;border-radius:18px;padding:7px 16px 7px 8px;min-width:252px;cursor:pointer;transition:.15s;box-shadow:0 8px 22px #000a,inset 0 1px 0 #ffffff2a}
+.hero.targetable{border-color:#ff5d73;box-shadow:0 0 26px #ff5d73aa}
+.hero.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+.face{width:58px;height:58px;border-radius:50%;overflow:hidden;flex:none;border:2px solid #ffe9b0;box-shadow:0 0 14px #ffb34755}
+.face.enemy{border-color:#d7b0ff;box-shadow:0 0 14px #b388ff66}
+.face svg{width:100%;height:100%;display:block}
+.hname{font-size:15.5px;letter-spacing:.13em;color:#fff3d6}
+.hpbar{width:150px;height:9px;border-radius:99px;background:#2a0f1e;border:1px solid #ffffff33;margin:4px 0 3px;overflow:hidden}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff5d73,#ffb347);border-radius:99px;transition:width .5s}
+.hp{font-size:19px;color:#ff8fa3;font-weight:bold;text-shadow:0 0 10px #ff5d7366}
+.mana{color:#7dd7ff;font-size:15px;letter-spacing:2px;text-shadow:0 0 8px #7dd7ff88}
+.hand{display:flex;gap:9px;flex:1;justify-content:center;min-height:150px;align-items:flex-end}
+.card{width:112px;height:156px;border-radius:13px;padding:6px;position:relative;cursor:pointer;transition:transform .16s,box-shadow .16s;flex:none;
+ border:2px solid #7fa8bc;background:linear-gradient(170deg,#1a4a68,#0a2236 70%);box-shadow:0 10px 24px #000b,inset 0 1px 0 #ffffff38}
+.card:hover{transform:translateY(-16px) scale(1.06) rotate(-.6deg);z-index:5}
+.card.playable{border-color:#ffd166;box-shadow:0 0 20px #ffd16688,0 10px 24px #000b}
+.card.selected{transform:translateY(-20px) scale(1.09);border-color:#7dd7ff;box-shadow:0 0 30px #7dd7ffbb}
+.card.rare{background:linear-gradient(170deg,#4a3480,#1a1236 72%);border-color:#b388ff;box-shadow:0 0 16px #b388ff55,0 10px 24px #000b}
+.card.epic{background:linear-gradient(170deg,#7a3049,#2a0f1e 72%);border-color:#ff8fa3;box-shadow:0 0 22px #ff8fa377,0 10px 24px #000b}
+.card.rare.playable,.card.epic.playable{border-color:#ffd166}
+.cost{position:absolute;top:-9px;left:-9px;width:33px;height:33px;z-index:3;display:grid;place-items:center;font-weight:bold;font-size:17px;color:#fff;
+ background:radial-gradient(circle at 34% 28%,#dff6ff,#2aa4dd 45%,#0d5a8a);border:2px solid #eaf6ff;transform:rotate(45deg);border-radius:9px;box-shadow:0 0 14px #2aa4ddaa}
+.cost b{transform:rotate(-45deg)}
+.gem{position:absolute;top:5px;right:7px;font-size:11px;z-index:3;color:#9fd4e8}
+.card.rare .gem{color:#d7b0ff;text-shadow:0 0 8px #b388ff}
+.card.epic .gem{color:#ffb3c2;text-shadow:0 0 10px #ff8fa3}
+.art{height:66px;border-radius:9px;overflow:hidden;border:1px solid #ffffff2e;box-shadow:inset 0 0 18px #0009}
+.art svg{width:100%;height:100%;display:block}
+.cname{font-size:12.5px;font-weight:bold;text-align:center;margin-top:5px;line-height:1.15;min-height:28px;color:#fff3d6;text-shadow:0 1px 3px #000}
+.ctext{font-size:10.5px;color:#cfefff;text-align:center;line-height:1.25;padding:0 2px}
+.stats{position:absolute;bottom:-8px;left:-6px;right:-6px;display:flex;justify-content:space-between;z-index:3}
+.badge{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:bold;color:#fff;border:2px solid #fff3d6;box-shadow:0 3px 10px #000a}
+.badge.atk{background:radial-gradient(circle at 34% 28%,#ffe9b0,#d99a1f 55%,#8a5a0a)}
+.badge.def{background:radial-gradient(circle at 34% 28%,#ffc2cf,#e03a55 55%,#7a1226)}
+.back{width:66px;height:94px;border-radius:10px;border:2px solid #3a8ab0;flex:none;overflow:hidden;box-shadow:0 8px 18px #000a;transform:rotate(var(--tilt,0deg))}
+.back svg{width:100%;height:100%;display:block}
+#board{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;position:relative}
+#runes{position:absolute;left:50%;top:50%;width:560px;height:560px;transform:translate(-50%,-50%);opacity:.16;pointer-events:none;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lane{display:flex;gap:14px;justify-content:center;min-height:140px;align-items:center;position:relative;z-index:1}
+.slot{width:100px;height:134px;border:1.5px solid #7dd7ff1c;border-radius:13px;background:radial-gradient(ellipse at 50% 60%,#7dd7ff0d,transparent 70%)}
+.minion{width:100px;height:134px;border-radius:13px;padding:5px;position:relative;cursor:pointer;transition:transform .16s,box-shadow .16s;
+ border:2px solid #9fd4e8;background:linear-gradient(170deg,#1a4a68,#0a2236 72%);box-shadow:0 10px 22px #000b,inset 0 1px 0 #ffffff30;animation:summon .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes summon{from{transform:translateY(26px) scale(.8);opacity:0}}
+.minion.rare{border-color:#b388ff;background:linear-gradient(170deg,#4a3480,#1a1236 72%);box-shadow:0 0 16px #b388ff55,0 10px 22px #000b}
+.minion.epic{border-color:#ff8fa3;background:linear-gradient(170deg,#7a3049,#2a0f1e 72%);box-shadow:0 0 22px #ff8fa377,0 10px 22px #000b}
+.minion.ready{box-shadow:0 0 22px #8affc199,0 10px 22px #000b;border-color:#8affc1}
+.minion.selected{transform:scale(1.1) translateY(-6px);border-color:#7dd7ff;box-shadow:0 0 32px #7dd7ffcc}
+.minion.targetable{border-color:#ff5d73;box-shadow:0 0 26px #ff5d73aa}
+.minion .art{height:60px}.minion .cname{min-height:25px;font-size:11.5px}
+.minion .badge{width:31px;height:31px;font-size:15px}
+#mid{display:flex;justify-content:center;align-items:center;gap:20px;position:relative;z-index:1}
+button{font-family:inherit;font-size:16px;letter-spacing:.16em;padding:12px 34px;border-radius:999px;border:2px solid #ffd166;
+ background:linear-gradient(180deg,#b57e1e,#6e470c);color:#fff3d6;cursor:pointer;box-shadow:0 6px 20px #000b,inset 0 1px 0 #ffffff55;text-shadow:0 1px 3px #000}
+button:hover:not(:disabled){filter:brightness(1.28)}button:disabled{opacity:.45;cursor:default}
+#turn{font-size:14px;letter-spacing:.28em;color:#ffe9b0;text-shadow:0 0 12px #ffb34766}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;z-index:10;text-align:center;overflow:hidden}
+.overlay .veil{position:absolute;inset:0}
+#title .veil{background:radial-gradient(900px 560px at 50% 38%,#14506e99,#020a12e6)}
+#over .veil{background:radial-gradient(900px 560px at 50% 38%,#14506e88,#020a12ec)}
+#over.defeat .veil{background:radial-gradient(900px 560px at 50% 42%,#3b0f2a99,#050208f2)}
+.overlay .inner{position:relative;z-index:2}
+.overlay h2{font-size:72px;letter-spacing:.26em;color:#ffe9b0;text-shadow:0 0 46px #ffb34799,0 4px 10px #000;margin-bottom:10px}
+#over.defeat h2{color:#c9b8d9;text-shadow:0 0 46px #5b2d8a99,0 4px 10px #000}
+.overlay p{color:#dff2ff;font-size:17.5px;line-height:1.75;max-width:660px;margin:0 auto 24px;text-shadow:0 2px 6px #000}
+.kraken-hero{width:340px;margin:0 auto -6px;filter:drop-shadow(0 0 34px #2aa4dd66)}
+.hidden{display:none!important}
+.dmg{position:fixed;font-size:34px;font-weight:bold;color:#ff5d73;text-shadow:0 2px 10px #000,0 0 18px #ff5d7388;pointer-events:none;animation:floatup 1.05s forwards;z-index:20}
+@keyframes floatup{to{transform:translateY(-62px) scale(1.15);opacity:0}}
+</style></head><body>
+<div id="bg"><div id="rays"><i></i><i></i><i></i><i></i></div>
+<svg id="silhouette" viewBox="0 0 1440 320" preserveAspectRatio="none">
+<path d="M0 320 L0 240 L120 190 L210 250 L330 160 L430 235 L560 185 L700 255 L830 175 L960 240 L1090 165 L1210 238 L1330 195 L1440 245 L1440 320 Z" fill="#020a12"/>
+<path d="M180 320 q6-70-14-104 M196 320 q-2-56 16-88 M1240 320 q8-76-12-112 M1262 320 q0-60 20-92" stroke="#020a12" stroke-width="13" fill="none" stroke-linecap="round"/>
+</svg></div>
+
 <div id="app">
 <header><div><h1>AETHER TIDE</h1><div class="sub">A DUEL OF DEEP-SEA ALCHEMY</div></div>
 <div id="log">Welcome, tidecaller.</div><div class="keys">1–7 play card · click attacker → target · E end turn</div></header>
 
-<div class="row"><div class="hero" id="ehero"><div class="face enemy">🦑</div><div><div class="hname">MOTHER OF PEARLS</div><div><span class="hp" id="ehp"></span> <span class="mana" id="emana"></span></div></div></div>
+<div class="row"><div class="hero" id="ehero"><div class="face enemy" id="eface"></div><div><div class="hname">MOTHER OF PEARLS</div>
+<div class="hpbar"><i id="ehpbar"></i></div><div><span class="hp" id="ehp"></span> <span class="mana" id="emana"></span></div></div></div>
 <div class="hand" id="ehand"></div><div class="sub" id="edeck"></div></div>
 
-<div id="board"><div class="lane" id="elane"></div>
+<div id="board">
+<svg id="runes" viewBox="0 0 200 200"><g fill="none" stroke="#7dd7ff"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="78"/><circle cx="100" cy="100" r="46"/>
+<path d="M100 4 L183 148 L17 148 Z"/><path d="M100 196 L17 52 L183 52 Z"/></g>
+<g fill="#ffe9b0" font-size="11" text-anchor="middle"><text x="100" y="18">✦</text><text x="182" y="104">✦</text><text x="100" y="192">✦</text><text x="18" y="104">✦</text></g></svg>
+<div class="lane" id="elane"></div>
 <div id="mid"><span id="turn"></span><button id="end">END TURN</button></div>
 <div class="lane" id="plane"></div></div>
 
-<div class="row"><div class="hero" id="phero"><div class="face">🧜</div><div><div class="hname">YOU · TIDECALLER</div><div><span class="hp" id="php"></span> <span class="mana" id="pmana"></span></div></div></div>
+<div class="row"><div class="hero" id="phero"><div class="face" id="pface"></div><div><div class="hname">YOU · TIDECALLER</div>
+<div class="hpbar"><i id="phpbar"></i></div><div><span class="hp" id="php"></span> <span class="mana" id="pmana"></span></div></div></div>
 <div class="hand" id="phand"></div><div class="sub" id="pdeck"></div></div>
 </div>
 
-<div class="overlay" id="title"><div><h2>AETHER TIDE</h2>
+<div class="overlay" id="title"><div class="veil"></div><div class="inner">
+<div class="kraken-hero" id="titlekraken"></div>
+<h2>AETHER TIDE</h2>
 <p>The drowned vault opens once a century. Summon leviathans, bottle lightning,<br>
 and break the Mother of Pearls before her tide breaks you.<br>
 <b>Reduce the enemy hero to 0 HP.</b> Creatures wake the turn after they arrive — unless they are <i>Swift</i>.</p>
 <button id="start">⚓ BEGIN THE DUEL</button><p class="keys" style="margin-top:14px">mouse or keys 1–7 · E ends your turn</p></div></div>
-<div class="overlay hidden" id="over"><div><h2 id="overtitle"></h2><p id="overtext"></p><button id="again">↻ DUEL AGAIN</button></div></div>
+<div class="overlay hidden" id="over"><div class="veil"></div><div class="inner">
+<div class="kraken-hero" id="overkraken"></div>
+<h2 id="overtitle"></h2><p id="overtext"></p><button id="again">↻ DUEL AGAIN</button></div></div>
 
 <script>
 "use strict";
+/* ---------- inline SVG art (no external assets) ---------- */
+function scene(c1,c2,inner,slug){return `<svg viewBox="0 0 120 80" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="g-${slug}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+<radialGradient id="glow-${slug}" cx=".5" cy=".38" r=".65"><stop offset="0" stop-color="#ffffff" stop-opacity=".38"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs>
+<rect width="120" height="80" fill="url(#g-${slug})"/><rect width="120" height="80" fill="url(#glow-${slug})"/>
+<g fill="#ffffff" opacity=".5"><circle cx="14" cy="16" r="1.6"/><circle cx="104" cy="12" r="1.3"/><circle cx="92" cy="30" r="1"/><circle cx="24" cy="40" r="1.1"/><circle cx="60" cy="9" r="1.2"/></g>
+${inner}
+<path d="M0 80 L0 70 Q20 62 40 69 T80 68 T120 71 L120 80 Z" fill="#020a12" opacity=".45"/></svg>`}
+const ART={
+"Brine Sprite":c=>scene(c.c1,c.c2,`<g fill="none" stroke="#bfefff" stroke-width="1.6" opacity=".85"><circle cx="38" cy="52" r="7"/><circle cx="84" cy="30" r="9"/><circle cx="94" cy="56" r="5"/><circle cx="26" cy="26" r="4.5"/></g>
+<circle cx="60" cy="34" r="13" fill="#dff6ff"/><circle cx="60" cy="34" r="19" fill="#7dd7ff" opacity=".3"/>
+<path d="M48 44 Q60 66 72 44 Q66 58 60 60 Q54 58 48 44Z" fill="#2aa4dd"/>
+<circle cx="55" cy="32" r="2.4" fill="#07304a"/><circle cx="65" cy="32" r="2.4" fill="#07304a"/>
+<path d="M40 30 Q30 22 24 30 Q34 36 42 38Z M80 30 Q90 22 96 30 Q86 36 78 38Z" fill="#bfefff" opacity=".8"/>`,"sprite"),
+"Lantern Eel":c=>scene(c.c1,c.c2,`<path d="M8 62 Q34 30 56 48 Q78 66 96 34" fill="none" stroke="#123d28" stroke-width="13" stroke-linecap="round"/>
+<path d="M8 62 Q34 30 56 48 Q78 66 96 34" fill="none" stroke="#3fae72" stroke-width="8" stroke-linecap="round"/>
+<ellipse cx="100" cy="30" rx="11" ry="8" fill="#3fae72" transform="rotate(-38 100 30)"/>
+<circle cx="104" cy="26" r="2.2" fill="#06281a"/>
+<path d="M100 20 Q108 8 116 12" fill="none" stroke="#3fae72" stroke-width="2.4"/>
+<circle cx="117" cy="12" r="5" fill="#ffe9b0"/><circle cx="117" cy="12" r="10" fill="#ffd166" opacity=".35"/>
+<g fill="#8affc1" opacity=".8"><circle cx="34" cy="42" r="2"/><circle cx="58" cy="52" r="2"/><circle cx="80" cy="52" r="2"/></g>`,"eel"),
+"Coral Golem":c=>scene(c.c1,c.c2,`<path d="M34 78 L40 44 L52 34 L68 34 L80 44 L86 78 Z" fill="#7a2c42"/>
+<path d="M40 44 L52 34 L60 52 L48 78 L34 78Z" fill="#a03d5a"/>
+<circle cx="53" cy="46" r="3" fill="#ffe9b0"/><circle cx="67" cy="46" r="3" fill="#ffe9b0"/>
+<g stroke="#ff8fa3" stroke-width="4.5" fill="none" stroke-linecap="round">
+<path d="M48 36 Q42 20 32 14 M46 30 Q38 26 30 28 M60 34 Q60 16 52 8 M62 32 Q70 18 80 12 M72 36 Q82 28 90 30"/></g>
+<g fill="#ffb3c2"><circle cx="32" cy="14" r="3.4"/><circle cx="52" cy="8" r="3.4"/><circle cx="80" cy="12" r="3.4"/><circle cx="90" cy="30" r="3"/><circle cx="30" cy="28" r="3"/></g>
+<path d="M40 78 L30 60 M80 78 L90 60" stroke="#7a2c42" stroke-width="9" stroke-linecap="round"/>`,"golem"),
+"Storm Gull":c=>scene(c.c1,c.c2,`<g stroke="#dff2ff" stroke-width="2" opacity=".55" fill="none"><path d="M6 66 Q30 58 54 65 T114 63"/><path d="M6 74 Q30 67 54 73 T114 72"/></g>
+<path d="M60 44 Q34 14 8 18 Q34 34 52 48Z" fill="#eaf6ff"/>
+<path d="M62 44 Q90 12 114 20 Q88 36 70 48Z" fill="#cfe6f5"/>
+<ellipse cx="61" cy="50" rx="15" ry="9" fill="#ffffff" transform="rotate(-8 61 50)"/>
+<circle cx="74" cy="44" r="6.5" fill="#ffffff"/>
+<path d="M80 44 L94 48 L80 51Z" fill="#ffb347"/><circle cx="75" cy="43" r="1.7" fill="#123"/>
+<path d="M47 54 L32 62 L48 62Z" fill="#9fd4e8"/>`,"gull"),
+"Pearl Witch":c=>scene(c.c1,c.c2,`<path d="M88 8 a15 15 0 1 0 8 24 a12 12 0 1 1-8-24Z" fill="#ffe9b0" opacity=".9"/>
+<path d="M60 18 L42 62 Q60 72 78 62Z" fill="#2a1650"/>
+<path d="M60 18 L50 62 Q60 67 70 62Z" fill="#4a3480"/>
+<circle cx="60" cy="30" r="8" fill="#e8d5ff"/>
+<path d="M48 28 Q60 12 72 28 L66 22 Q60 18 54 22Z" fill="#1a0f36"/>
+<circle cx="60" cy="52" r="10" fill="#f6e8ff"/><circle cx="60" cy="52" r="16" fill="#d7b0ff" opacity=".35"/>
+<circle cx="56" cy="48" r="3" fill="#ffffff"/>
+<g fill="#ffe9b0"><path d="M26 22 l1.8 4.6 4.6 1.8-4.6 1.8L26 35l-1.8-4.8-4.6-1.8 4.6-1.8Z"/><path d="M96 52 l1.4 3.6 3.6 1.4-3.6 1.4L96 62l-1.4-3.6L91 57l3.6-1.4Z"/></g>`,"witch"),
+"Abyssal Shark":c=>scene(c.c1,c.c2,`<path d="M6 46 Q30 22 62 24 L56 10 Q74 16 80 26 Q104 30 114 42 L98 46 Q104 54 112 58 Q86 66 58 62 L64 76 Q48 68 42 60 Q20 58 6 46Z" fill="#5b84ad"/>
+<path d="M14 50 Q44 62 84 54 Q60 68 34 60 Q20 56 14 50Z" fill="#dfeef8"/>
+<path d="M92 44 l4 6 3-6 4 6 3-5" fill="none" stroke="#ffffff" stroke-width="2"/>
+<circle cx="96" cy="38" r="2.6" fill="#0a1c2e"/>
+<path d="M58 40 Q54 50 58 58" fill="none" stroke="#33506e" stroke-width="2.4"/>
+<g fill="#bfefff" opacity=".6"><circle cx="24" cy="26" r="2"/><circle cx="36" cy="16" r="1.6"/><circle cx="100" cy="18" r="1.8"/></g>`,"shark"),
+"Kraken Herald":c=>scene(c.c1,c.c2,`<g fill="none" stroke="#8a2c4a" stroke-width="8" stroke-linecap="round">
+<path d="M34 52 Q22 68 12 64 Q22 76 34 70"/><path d="M50 58 Q44 74 34 74"/>
+<path d="M86 52 Q98 68 108 64 Q98 76 86 70"/><path d="M70 58 Q76 74 86 74"/></g>
+<path d="M34 54 Q30 16 60 12 Q90 16 86 54 Q74 64 60 64 Q46 64 34 54Z" fill="#b84a6e"/>
+<path d="M42 50 Q40 24 60 20 Q80 24 78 50 Q68 57 60 57 Q52 57 42 50Z" fill="#d96a8c"/>
+<circle cx="50" cy="42" r="4.6" fill="#ffe9b0"/><circle cx="70" cy="42" r="4.6" fill="#ffe9b0"/>
+<circle cx="50" cy="42" r="2" fill="#2a0f1e"/><circle cx="70" cy="42" r="2" fill="#2a0f1e"/>
+<path d="M60 6 l3.4 7 7 1-5 5 1.2 7-6.6-3.4L53.4 26 54.6 19l-5-5 7-1Z" fill="#ffd166"/>`,"kraken"),
+"Bottled Lightning":c=>scene(c.c1,c.c2,`<path d="M52 8 h16 v10 q14 6 14 22 q0 24-22 24 q-22 0-22-24 q0-16 14-22Z" fill="#bfefff" opacity=".28"/>
+<path d="M52 8 h16 v10 q14 6 14 22 q0 24-22 24 q-22 0-22-24 q0-16 14-22Z" fill="none" stroke="#ffe9b0" stroke-width="2.4"/>
+<rect x="50" y="3" width="20" height="7" rx="2" fill="#8a5a2d"/>
+<path d="M64 22 L48 46 h11 L54 62 L76 36 H64Z" fill="#ffd166" stroke="#fff3d6" stroke-width="1.4"/>
+<g stroke="#ffe9b0" stroke-width="2" opacity=".8"><path d="M28 26 l-8-6 M92 26 l8-6 M24 48 h-10 M96 48 h10"/></g>`,"bolt"),
+"Healing Tide":c=>scene(c.c1,c.c2,`<path d="M0 62 Q18 34 44 36 Q30 44 34 54 Q52 40 74 48 Q96 56 120 44 L120 80 L0 80Z" fill="#1b9e8a"/>
+<path d="M0 68 Q24 50 50 56 Q76 62 96 54 Q110 49 120 54 L120 80 L0 80Z" fill="#0f6e5e"/>
+<path d="M14 44 Q34 18 62 22 Q44 28 46 40 Q30 34 14 44Z" fill="#bff5e8"/>
+<g fill="#8affc1"><path d="M88 16 v14 M81 23 h14" stroke="#8affc1" stroke-width="5" stroke-linecap="round"/>
+<circle cx="30" cy="18" r="2.4"/><circle cx="102" cy="34" r="2"/></g>`,"tide"),
+"Sunken Relic":c=>scene(c.c1,c.c2,`<circle cx="60" cy="42" r="30" fill="#ffd166" opacity=".22"/>
+<path d="M48 14 h24 l-3 8 q13 7 13 24 q0 20-22 20 q-22 0-22-20 q0-17 13-24Z" fill="#c97b2d"/>
+<path d="M48 14 h24 l-3 8 q13 7 13 24 q0 20-22 20 q-22 0-22-20 q0-17 13-24Z" fill="none" stroke="#5e330a" stroke-width="2"/>
+<path d="M51 22 q-14 2-13 16 M69 22 q14 2 13 16" fill="none" stroke="#8a5a2d" stroke-width="4"/>
+<path d="M60 34 l4.5 9 9.5 1.4-7 6.6 1.8 9.4L60 56l-8.8 4.4L53 51l-7-6.6 9.5-1.4Z" fill="#ffe9b0"/>
+<g fill="#ffe9b0"><circle cx="28" cy="30" r="2"/><circle cx="94" cy="24" r="2.4"/><circle cx="90" cy="58" r="1.8"/></g>`,"relic"),
+"Maelstrom":c=>scene(c.c1,c.c2,`<g fill="none" stroke-linecap="round">
+<path d="M60 40 m-34 0 a34 20 0 1 1 34 20 a26 15 0 1 0-26-15 a18 10.5 0 1 1 18 10.5 a10 6 0 1 0-10-6" stroke="#7dd7ff" stroke-width="5" opacity=".9"/>
+<path d="M60 40 m-40 0 a40 24 0 1 0 40-24" stroke="#bfefff" stroke-width="3.4" opacity=".55"/>
+<path d="M60 40 m-22 0 a22 13 0 1 1 22 13" stroke="#ffffff" stroke-width="3" opacity=".8"/></g>
+<circle cx="60" cy="40" r="5" fill="#06283d"/>
+<path d="M18 70 Q40 62 60 69 T104 68" fill="none" stroke="#2aa4dd" stroke-width="3" opacity=".7"/>`,"mael"),
+"Tidecaller Adept":c=>scene(c.c1,c.c2,`<path d="M60 12 Q96 20 94 48 Q92 72 62 72 Q36 72 32 50 Q29 30 48 24 Q64 19 70 32 Q75 44 64 50 Q54 55 48 47" fill="#e89ec4"/>
+<path d="M60 12 Q96 20 94 48 Q92 72 62 72 Q36 72 32 50 Q29 30 48 24 Q64 19 70 32 Q75 44 64 50 Q54 55 48 47" fill="none" stroke="#8a3a68" stroke-width="2.4"/>
+<path d="M60 20 Q84 26 84 46 M52 30 Q40 38 42 52" fill="none" stroke="#c95da8" stroke-width="3" opacity=".8"/>
+<circle cx="88" cy="18" r="7" fill="#f6e8ff"/><circle cx="88" cy="18" r="12" fill="#ffb3d9" opacity=".35"/>
+<circle cx="85.5" cy="15.5" r="2" fill="#ffffff"/>`,"shell"),
+};
+function artOf(c){const f=ART[c.n];return f?f(c):scene(c.c1,c.c2,"","x")}
+const KRAKEN_BIG=`<svg viewBox="0 0 340 190">
+<g fill="none" stroke="#8a2c4a" stroke-width="17" stroke-linecap="round">
+<path d="M96 128 Q62 168 30 156 Q58 186 96 172"/><path d="M140 142 Q128 180 100 182"/>
+<path d="M244 128 Q278 168 310 156 Q282 186 244 172"/><path d="M200 142 Q212 180 240 182"/></g>
+<path d="M92 132 Q82 34 170 26 Q258 34 248 132 Q218 156 170 156 Q122 156 92 132Z" fill="#b84a6e"/>
+<path d="M116 126 Q110 56 170 48 Q230 56 224 126 Q198 142 170 142 Q142 142 116 126Z" fill="#d96a8c"/>
+<circle cx="140" cy="104" r="12" fill="#ffe9b0"/><circle cx="200" cy="104" r="12" fill="#ffe9b0"/>
+<circle cx="140" cy="104" r="5.4" fill="#2a0f1e"/><circle cx="200" cy="104" r="5.4" fill="#2a0f1e"/>
+<path d="M170 4 l8 16 17 2.4-12.4 12 3 17L170 43l-15.6 8.4 3-17L145 22.4 162 20Z" fill="#ffd166"/>
+<g fill="#bfefff" opacity=".75"><circle cx="52" cy="70" r="4"/><circle cx="292" cy="58" r="5"/><circle cx="268" cy="104" r="3"/><circle cx="70" cy="112" r="3"/></g></svg>`;
+const FACE_E=`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#33185e"/>
+<g fill="none" stroke="#8a2c4a" stroke-width="6" stroke-linecap="round"><path d="M22 56 Q12 70 6 66"/><path d="M58 56 Q68 70 74 66"/><path d="M34 62 Q30 74 24 74"/><path d="M46 62 Q50 74 56 74"/></g>
+<path d="M18 58 Q15 16 40 13 Q65 16 62 58 Q51 67 40 67 Q29 67 18 58Z" fill="#b84a6e"/>
+<circle cx="31" cy="42" r="4.6" fill="#ffe9b0"/><circle cx="49" cy="42" r="4.6" fill="#ffe9b0"/>
+<circle cx="31" cy="42" r="2" fill="#2a0f1e"/><circle cx="49" cy="42" r="2" fill="#2a0f1e"/>
+<path d="M40 2 l3 6.4 6.8 1-5 4.8 1.2 6.8L40 17.8 34 21l1.2-6.8-5-4.8 6.8-1Z" fill="#ffd166"/></svg>`;
+const FACE_P=`<svg viewBox="0 0 80 80"><rect width="80" height="80" fill="#0a3a55"/>
+<circle cx="40" cy="34" r="24" fill="#2aa4dd" opacity=".3"/>
+<path d="M40 10 L22 66 Q40 74 58 66Z" fill="#14506e"/>
+<path d="M40 10 L31 66 Q40 70 49 66Z" fill="#1f6a94"/>
+<circle cx="40" cy="30" r="10" fill="#f2d5b8"/>
+<path d="M27 28 Q40 8 53 28 L46 20 Q40 16 34 20Z" fill="#0a2c44"/>
+<circle cx="36" cy="30" r="1.8" fill="#123"/><circle cx="44" cy="30" r="1.8" fill="#123"/>
+<path d="M62 74 L56 30" stroke="#8a5a2d" stroke-width="4" stroke-linecap="round"/>
+<circle cx="55" cy="24" r="7" fill="#7dd7ff"/><circle cx="55" cy="24" r="12" fill="#7dd7ff" opacity=".3"/></svg>`;
+const BACK=`<svg viewBox="0 0 66 94"><rect width="66" height="94" fill="#0b3a55"/>
+<g stroke="#2a6b8a" stroke-width="5"><path d="M-10 20 L76 -14 M-10 48 L76 14 M-10 76 L76 42 M-10 104 L76 70"/></g>
+<circle cx="33" cy="47" r="17" fill="#06283d" stroke="#ffd166" stroke-width="1.6"/>
+<path d="M33 34 Q47 38 46 49 Q45 60 34 60 Q25 60 23 51 Q22 43 30 40 Q37 38 40 44" fill="#e89ec4"/></svg>`;
+/* ambient bubbles & motes */
+(function(){const bg=document.getElementById("bg");
+ for(let i=0;i<26;i++){const b=document.createElement("i");b.className="bubble";const s=4+Math.random()*13;
+  b.style.width=b.style.height=s+"px";b.style.left=(Math.random()*98)+"vw";
+  b.style.animationDuration=(9+Math.random()*13)+"s";b.style.animationDelay=(-Math.random()*16)+"s";bg.appendChild(b)}
+ for(let i=0;i<22;i++){const m=document.createElement("i");m.className="mote";const s=2+Math.random()*2.6;
+  m.style.width=m.style.height=s+"px";m.style.left=(Math.random()*98)+"vw";m.style.top=(Math.random()*92)+"vh";
+  m.style.animationDelay=(-Math.random()*9)+"s";bg.appendChild(m)}})();
+
+/* ---------- game logic (unchanged rules) ---------- */
 const CARDS=[
- {n:"Brine Sprite",c:1,t:"m",a:2,h:1,icon:"🫧",c1:"#1b7f9e",c2:"#0a3a55",txt:"Swift",swift:1},
- {n:"Lantern Eel",c:2,t:"m",a:2,h:3,icon:"🐍",c1:"#2d8a5e",c2:"#0c3a2a",txt:""},
- {n:"Coral Golem",c:3,t:"m",a:2,h:6,icon:"🪸",c1:"#c95d7b",c2:"#5e1f33",txt:"Guard",guard:1},
- {n:"Storm Gull",c:3,t:"m",a:4,h:2,icon:"🕊️",c1:"#7fb8cc",c2:"#2a4a63",txt:"Swift",swift:1},
- {n:"Pearl Witch",c:4,t:"m",a:3,h:4,icon:"🔮",c1:"#8a5ec9",c2:"#33185e",txt:"On play: draw 1",draw:1,r:"rare"},
- {n:"Abyssal Shark",c:5,t:"m",a:6,h:4,icon:"🦈",c1:"#3a6ea8",c2:"#122c4a",txt:"",r:"rare"},
- {n:"Kraken Herald",c:7,t:"m",a:8,h:8,icon:"🦑",c1:"#b84a6e",c2:"#4a1226",txt:"Guard",guard:1,r:"epic"},
- {n:"Bottled Lightning",c:2,t:"s",dmg:3,icon:"⚡",c1:"#c9a227",c2:"#5e4a0a",txt:"Deal 3 to the enemy hero"},
- {n:"Healing Tide",c:2,t:"s",heal:6,icon:"🌊",c1:"#1b9e8a",c2:"#0a4a3f",txt:"Restore 6 HP"},
- {n:"Sunken Relic",c:1,t:"s",draw:2,icon:"🏺",c1:"#c97b2d",c2:"#5e330a",txt:"Draw 2 cards"},
- {n:"Maelstrom",c:5,t:"s",aoe:3,icon:"🌀",c1:"#2d5ec9",c2:"#12265e",txt:"Deal 3 to ALL enemy creatures",r:"rare"},
- {n:"Tidecaller Adept",c:2,t:"m",a:3,h:2,icon:"🐚",c1:"#c95da8",c2:"#5e1f4a",txt:""},
+ {n:"Brine Sprite",c:1,t:"m",a:2,h:1,c1:"#1b7f9e",c2:"#0a3a55",txt:"Swift",swift:1},
+ {n:"Lantern Eel",c:2,t:"m",a:2,h:3,c1:"#2d8a5e",c2:"#0c3a2a",txt:""},
+ {n:"Coral Golem",c:3,t:"m",a:2,h:6,c1:"#c95d7b",c2:"#5e1f33",txt:"Guard",guard:1},
+ {n:"Storm Gull",c:3,t:"m",a:4,h:2,c1:"#7fb8cc",c2:"#2a4a63",txt:"Swift",swift:1},
+ {n:"Pearl Witch",c:4,t:"m",a:3,h:4,c1:"#8a5ec9",c2:"#33185e",txt:"On play: draw 1",draw:1,r:"rare"},
+ {n:"Abyssal Shark",c:5,t:"m",a:6,h:4,c1:"#3a6ea8",c2:"#122c4a",txt:"",r:"rare"},
+ {n:"Kraken Herald",c:7,t:"m",a:8,h:8,c1:"#b84a6e",c2:"#4a1226",txt:"Guard",guard:1,r:"epic"},
+ {n:"Bottled Lightning",c:2,t:"s",dmg:3,c1:"#c9a227",c2:"#5e4a0a",txt:"Deal 3 to the enemy hero"},
+ {n:"Healing Tide",c:2,t:"s",heal:6,c1:"#1b9e8a",c2:"#0a4a3f",txt:"Restore 6 HP"},
+ {n:"Sunken Relic",c:1,t:"s",draw:2,c1:"#c97b2d",c2:"#5e330a",txt:"Draw 2 cards"},
+ {n:"Maelstrom",c:5,t:"s",aoe:3,c1:"#2d5ec9",c2:"#12265e",txt:"Deal 3 to ALL enemy creatures",r:"rare"},
+ {n:"Tidecaller Adept",c:2,t:"m",a:3,h:2,c1:"#c95da8",c2:"#5e1f4a",txt:""},
 ];
 let S,uid=1;
 const $=id=>document.getElementById(id);
+$("eface").innerHTML=FACE_E;$("pface").innerHTML=FACE_P;
+$("titlekraken").innerHTML=KRAKEN_BIG;$("overkraken").innerHTML=KRAKEN_BIG;
 const AC=window.AudioContext?new AudioContext():null;
 function tone(f,d=.12,type="sine",g=.08){if(!AC)return;const o=AC.createOscillator(),v=AC.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,AC.currentTime);v.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(v).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}
 function deck(){const d=[];for(let i=0;i<3;i++)for(const c of CARDS)d.push({...c,id:uid++});
@@ -101,23 +289,27 @@ function newGame(){S={turn:1,over:false,selHand:-1,selMinion:-1,
  for(let i=0;i<4;i++){draw(S.p);draw(S.e)}log("Your move, tidecaller. Play a card or attack.");render()}
 function draw(pl){if(pl.deck.length&&pl.hand.length<8)pl.hand.push(pl.deck.pop())}
 function log(m){$("log").textContent=m}
-function floatDmg(el,txt,color){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="dmg";d.textContent=txt;if(color)d.style.color=color;d.style.left=(r.left+r.width/2-14)+"px";d.style.top=(r.top+8)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1000)}
-function cardHTML(c,cls){return `<div class="card ${c.r||""} ${cls||""}"><div class="cost">${c.c}</div>
- <div class="art" style="--c1:${c.c1};--c2:${c.c2}">${c.icon}</div><div class="cname">${c.n}</div>
+function floatDmg(el,txt,color){const r=el.getBoundingClientRect(),d=document.createElement("div");d.className="dmg";d.textContent=txt;if(color)d.style.color=color;d.style.left=(r.left+r.width/2-16)+"px";d.style.top=(r.top+6)+"px";document.body.appendChild(d);setTimeout(()=>d.remove(),1050);
+ el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake")}
+function gemOf(c){return c.r==="epic"?"◆":c.r==="rare"?"◆":"◇"}
+function cardHTML(c,cls){return `<div class="card ${c.r||""} ${cls||""}"><div class="cost"><b>${c.c}</b></div><div class="gem">${gemOf(c)}</div>
+ <div class="art">${artOf(c)}</div><div class="cname">${c.n}</div>
  <div class="ctext">${c.txt||(c.t==="m"?"Creature":"Spell")}</div>
- ${c.t==="m"?`<div class="stats"><span class="atk">⚔ ${c.a}</span><span class="def">♥ ${c.h}</span></div>`:""}</div>`}
+ ${c.t==="m"?`<div class="stats"><span class="badge atk">${c.a}</span><span class="badge def">${c.h}</span></div>`:""}</div>`}
 function render(){
  $("ehp").textContent="♥ "+S.e.hp;$("php").textContent="♥ "+S.p.hp;
+ $("ehpbar").style.width=Math.max(0,Math.min(100,S.e.hp/24*100))+"%";
+ $("phpbar").style.width=Math.max(0,Math.min(100,S.p.hp/24*100))+"%";
  $("emana").textContent="◆".repeat(S.e.mana)+"◇".repeat(Math.max(0,S.e.max-S.e.mana));
  $("pmana").textContent="◆".repeat(S.p.mana)+"◇".repeat(Math.max(0,S.p.max-S.p.mana));
  $("edeck").textContent="deck "+S.e.deck.length;$("pdeck").textContent="deck "+S.p.deck.length;
  $("turn").textContent=S.over?"":("TURN "+S.turn+" · YOUR MOVE");
- $("ehand").innerHTML=S.e.hand.map(()=>`<div class="back">🐚</div>`).join("");
+ $("ehand").innerHTML=S.e.hand.map((_,i)=>`<div class="back" style="--tilt:${(i-(S.e.hand.length-1)/2)*2.2}deg">${BACK}</div>`).join("");
  $("phand").innerHTML=S.p.hand.map((c,i)=>cardHTML(c,(c.c<=S.p.mana?"playable":"")+(i===S.selHand?" selected":""))).join("");
  [...$("phand").children].forEach((el,i)=>el.onclick=()=>playCard(i));
  const lane=(pl,el,enemy)=>{el.innerHTML=pl.board.map((m,i)=>`<div class="minion ${m.r||""} ${!enemy&&m.ready?"ready":""} ${!enemy&&i===S.selMinion?"selected":""} ${enemy&&S.selMinion>=0?"targetable":""}">
-   <div class="art" style="--c1:${m.c1};--c2:${m.c2}">${m.icon}</div><div class="cname">${m.n}</div>
-   <div class="stats"><span class="atk">⚔ ${m.a}</span><span class="def">♥ ${m.h}</span></div></div>`).join("")
+   <div class="art">${artOf(m)}</div><div class="cname">${m.n}</div>
+   <div class="stats"><span class="badge atk">${m.a}</span><span class="badge def">${m.h}</span></div></div>`).join("")
    +"<div class='slot'></div>".repeat(Math.max(0,5-pl.board.length));
   [...el.children].forEach((node,i)=>{if(i<pl.board.length)node.onclick=()=>enemy?attackTarget(i):selectMinion(i)})};
  lane(S.e,$("elane"),true);lane(S.p,$("plane"),false);
@@ -153,6 +345,7 @@ function checkEnd(){if(S.over)return true;
   $("overtitle").textContent=win?"🏆 VICTORY":"💀 DEFEAT";
   $("overtext").textContent=win?"The vault is yours, tidecaller. The Mother of Pearls retreats into the dark, and the aether tide sings your name."
    :"The tide takes another name. The Mother of Pearls keeps her vault — this century.";
+  $("over").classList.toggle("defeat",!win);
   $("over").classList.remove("hidden");tone(win?880:160,.6,"triangle",.1);render();return true}return false}
 function aiTurn(){const e=S.e;
  let guard=0;
